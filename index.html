@@ -3,16 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Apps - PB Worlds</title>
+  <title>My Apps — PB Worlds</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --text-main: #1e293b;
-      --text-sub: #64748b;
-      --card-bg: rgba(255, 255, 255, 0.72);
-      --item-bg: rgba(255, 255, 255, 0.92);
-      --shadow-card: 0 24px 60px rgba(15, 23, 42, 0.14);
-      --shadow-item: 0 6px 18px rgba(15, 23, 42, 0.05);
-      --shadow-item-hover: 0 12px 26px rgba(59, 130, 246, 0.16);
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --ink-tertiary: #64748b;
+      --glass-window: rgba(255, 255, 255, 0.56);
+      --glass-card: rgba(255, 255, 255, 0.64);
+      --glass-card-hover: rgba(255, 255, 255, 0.9);
+      --glass-control: rgba(255, 255, 255, 0.52);
+      --glass-border: rgba(255, 255, 255, 0.84);
+      --shadow-window:
+        0 38px 90px -24px rgba(30, 58, 138, 0.16),
+        0 14px 36px -12px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 1px rgba(148, 163, 184, 0.16);
+      --shadow-card:
+        0 10px 28px -10px rgba(30, 58, 138, 0.1),
+        0 2px 6px -2px rgba(15, 23, 42, 0.05),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95);
+      --shadow-card-hover:
+        0 24px 46px -14px rgba(37, 99, 235, 0.18),
+        0 8px 18px -6px rgba(15, 23, 42, 0.07),
+        inset 0 2px 1.5px rgba(255, 255, 255, 1);
     }
 
     * {
@@ -21,411 +38,316 @@
       padding: 0;
     }
 
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
     body {
       min-height: 100vh;
+      font-family: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      color: var(--ink-primary);
+      background: #eef4fc;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
-      color: var(--text-main);
-      background: linear-gradient(135deg, #eef4fa 0%, #dce7f3 50%, #e7eff8 100%);
+      padding: 24px 20px 28px;
+      position: relative;
       overflow-x: hidden;
-      perspective: 1000px;
     }
 
-    /* Three.js 3D 畫布背景 */
-    #bg-canvas {
+    /* ========== 明亮流體極光背景 ========== */
+    .ambient-stage {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
       z-index: 0;
-      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, #ffffff 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, #e0f2fe 0%, transparent 50%),
+        radial-gradient(circle at 80% 85%, #ede9fe 0%, transparent 55%),
+        radial-gradient(circle at 18% 82%, #fce7f3 0%, transparent 50%),
+        linear-gradient(145deg, #f6f9ff 0%, #eaf1fb 52%, #f4f0fd 100%);
     }
 
-    /* 主容器卡片（毛玻璃效果 + 3D 微傾斜） */
-    .container {
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.78;
+      will-change: transform;
+    }
+
+    .blob-1 {
+      width: 560px;
+      height: 560px;
+      top: -14%;
+      left: -8%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.55) 0%, rgba(125, 211, 252, 0.18) 58%, transparent 75%);
+      animation: drift1 18s ease-in-out infinite alternate;
+    }
+
+    .blob-2 {
+      width: 520px;
+      height: 520px;
+      top: -10%;
+      right: -6%;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.5) 0%, rgba(196, 181, 253, 0.18) 58%, transparent 75%);
+      animation: drift2 21s ease-in-out infinite alternate;
+    }
+
+    .blob-3 {
+      width: 480px;
+      height: 480px;
+      bottom: -16%;
+      left: 22%;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.36) 0%, rgba(251, 207, 232, 0.16) 58%, transparent 75%);
+      animation: drift3 24s ease-in-out infinite alternate;
+    }
+
+    .blob-4 {
+      width: 420px;
+      height: 420px;
+      bottom: -8%;
+      right: 12%;
+      background: radial-gradient(circle, rgba(45, 212, 191, 0.38) 0%, rgba(153, 246, 228, 0.14) 58%, transparent 75%);
+      animation: drift4 19s ease-in-out infinite alternate;
+    }
+
+    .ambient-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.22;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.85) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 30%, transparent 100%);
+    }
+
+    @keyframes drift1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(90px, 60px) scale(1.12); }
+    }
+    @keyframes drift2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-80px, 75px) scale(1.08); }
+    }
+    @keyframes drift3 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(70px, -65px) scale(1.14); }
+    }
+    @keyframes drift4 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-65px, -50px) scale(1.1); }
+    }
+
+    /* ========== 空間主容器（margin: auto 0 確保內容變多時安全捲動不裁切） ========== */
+    .spatial-wrapper {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 415px;
-      background: var(--card-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      border-radius: 30px;
-      padding: 38px 28px 46px;
-      box-shadow: var(--shadow-card);
-      text-align: center;
-      transform-style: preserve-3d;
-      transition: transform 0.15s ease-out;
-    }
-
-    /* 頂部立體紫色圖示 */
-    .avatar-badge {
-      width: 78px;
-      height: 78px;
-      margin: 0 auto 20px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 30% 30%, #a78bfa, #7c3aed 65%, #5b21b6);
-      border: 4px solid rgba(255, 255, 255, 0.95);
-      box-shadow:
-        0 12px 28px rgba(124, 58, 237, 0.35),
-        inset 0 2px 6px rgba(255, 255, 255, 0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      transform: translateZ(20px);
-    }
-
-    .avatar-badge svg {
-      width: 34px;
-      height: 34px;
-      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
-    }
-
-    /* 標題與副標題 */
-    h1 {
-      font-size: 1.8rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text-main);
-      margin-bottom: 6px;
-      transform: translateZ(15px);
-    }
-
-    .subtitle {
-      font-size: 0.95rem;
-      color: var(--text-sub);
-      font-weight: 500;
-      margin-bottom: 32px;
-      transform: translateZ(12px);
-    }
-
-    /* 按鈕列表 */
-    .link-list {
+      max-width: 860px;
+      margin: auto 0;
       display: flex;
       flex-direction: column;
-      gap: 15px;
-      transform: translateZ(18px);
-    }
-
-    .link-card {
-      display: flex;
       align-items: center;
-      padding: 12px 18px 12px 14px;
-      background: var(--item-bg);
-      border-radius: 18px;
-      text-decoration: none;
-      color: var(--text-main);
-      box-shadow: var(--shadow-item);
+      gap: 14px;
+      transition: max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 超過 4 個應用時自動放寬容器以容納 3 欄排版 */
+    .spatial-wrapper.is-wide {
+      max-width: 1060px;
+    }
+
+    /* 頂部懸浮膠囊導覽飾條 */
+    .top-ornament {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 16px 7px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.66);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.9);
-      transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+      box-shadow:
+        0 12px 32px -10px rgba(30, 58, 138, 0.14),
+        inset 0 1.5px 1px rgba(255, 255, 255, 1);
+      animation: floatIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    .link-card:hover {
-      transform: translateY(-3px) scale(1.01);
-      box-shadow: var(--shadow-item-hover);
-      background: #ffffff;
-    }
-
-    .link-card:active {
-      transform: translateY(-1px);
-    }
-
-    /* 左側 3D 質感彩色圖示框 */
-    .icon-box {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+    .brand-orb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(140deg, #60a5fa 0%, #6366f1 52%, #a855f7 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #ffffff;
-      flex-shrink: 0;
-      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.45), 0 4px 10px rgba(15, 23, 42, 0.12);
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: -0.04em;
+      box-shadow:
+        0 6px 14px -4px rgba(99, 102, 241, 0.52),
+        inset 0 2px 3px rgba(255, 255, 255, 0.65);
     }
 
-    .icon-box svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    .bg-cyan {
-      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-    }
-    .bg-blue {
-      background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%);
-    }
-    .bg-red {
-      background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
-    }
-    .bg-purple {
-      background: linear-gradient(135deg, #c084fc 0%, #7c3aed 100%);
-    }
-
-    .link-title {
-      flex: 1;
-      text-align: left;
-      margin-left: 14px;
-      font-size: 0.96rem;
+    .ornament-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--ink-primary);
     }
 
-    .arrow {
-      color: #94a3b8;
-      font-size: 1.1rem;
-      margin-left: 8px;
-      transition: transform 0.22s ease, color 0.22s ease;
+    .ornament-divider {
+      width: 1px;
+      height: 14px;
+      background: rgba(15, 23, 42, 0.12);
     }
 
-    .link-card:hover .arrow {
-      transform: translateX(4px);
-      color: #2563eb;
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #059669;
     }
-  </style>
-</head>
-<body>
 
-  <!-- Three.js 3D 互動背景畫布 -->
-  <canvas id="bg-canvas"></canvas>
-
-  <!-- 中央毛玻璃主卡片 -->
-  <main class="container" id="tilt-card">
-    <div class="avatar-badge">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-        <line x1="8" y1="21" x2="16" y2="21"></line>
-        <line x1="12" y1="17" x2="12" y2="21"></line>
-      </svg>
-    </div>
-
-    <h1>My Apps</h1>
-    <p class="subtitle">by PB Worlds</p>
-
-    <div class="link-list">
-      <!-- 按鈕 1 -->
-      <a href="https://app.pb-worlds.com/" target="_blank" rel="noopener noreferrer" class="link-card">
-        <div class="icon-box bg-cyan">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"></circle>
-            <polyline points="12 7 12 12 15 14"></polyline>
-          </svg>
-        </div>
-        <span class="link-title">穿線紀錄平台</span>
-        <span class="arrow">→</span>
-      </a>
-
-      <!-- 按鈕 2 -->
-      <a href="https://admin.pb-worlds.com/="_blank" rel="noopener noreferrer" class="link-card">
-        <div class="icon-box bg-blue">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="18" cy="5" r="3"></circle>
-            <circle cx="6" cy="12" r="3"></circle>
-            <circle cx="18" cy="19" r="3"></circle>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-          </svg>
-        </div>
-        <span class="link-title">穿線管理後台</span>
-        <span class="arrow">→</span>
-      </a>
-
-      <!-- 按鈕 3 -->
-      <a href="https://badminton-string.pb-worlds.com/" target="_blank" rel="noopener noreferrer" class="link-card">
-        <div class="icon-box bg-red">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-            <polyline points="2 12 12 17 22 12"></polyline>
-            <polyline points="2 17 12 22 22 17"></polyline>
-          </svg>
-        </div>
-        <span class="link-title">PP羽球穿線</span>
-        <span class="arrow">→</span>
-      </a>
-
-      <!-- 按鈕 4 -->
-      <a href="https://twstock.pb-worlds.com/" target="_blank" rel="noopener noreferrer" class="link-card">
-        <div class="icon-box bg-purple">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-            <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-            <line x1="12" y1="22.08" x2="12" y2="12"></line>
-          </svg>
-        </div>
-        <span class="link-title">台股策略模擬系統</span>
-        <span class="arrow">→</span>
-      </a>
-    </div>
-  </main>
-
-  <!-- 載入 Three.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script>
-    // 1. 初始化 Three.js 場景、相機與渲染器
-    const canvas = document.getElementById('bg-canvas');
-    const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0xe4edf7, 0.032);
-
-    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 1.5, 14);
-
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    // 2. 燈光設置（營造明亮通透的科技感）
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
-    scene.add(ambientLight);
-
-    const dirLight1 = new THREE.DirectionalLight(0x60a5fa, 1.1);
-    dirLight1.position.set(10, 15, 10);
-    scene.add(dirLight1);
-
-    const dirLight2 = new THREE.DirectionalLight(0xa78bfa, 0.8);
-    dirLight2.position.set(-10, -5, 8);
-    scene.add(dirLight2);
-
-    // 3. 3D 空間網格（地板與天花板）
-    const gridFloor = new THREE.GridHelper(60, 40, 0x93c5fd, 0xcbd5e1);
-    gridFloor.position.y = -5.5;
-    gridFloor.material.opacity = 0.45;
-    gridFloor.material.transparent = true;
-    scene.add(gridFloor);
-
-    const gridCeiling = new THREE.GridHelper(60, 40, 0x93c5fd, 0xcbd5e1);
-    gridCeiling.position.y = 7.5;
-    gridCeiling.material.opacity = 0.25;
-    gridCeiling.material.transparent = true;
-    scene.add(gridCeiling);
-
-    // 4. 懸浮半透明立體玻璃方塊與線框
-    const cubes = [];
-    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-    const edgesGeo = new THREE.EdgesGeometry(boxGeo);
-
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x93c5fd,
-      transparent: true,
-      opacity: 0.28,
-      roughness: 0.15,
-      metalness: 0.1,
-      clearcoat: 1.0
-    });
-
-    const lineMat = new THREE.LineBasicMaterial({
-      color: 0x3b82f6,
-      transparent: true,
-      opacity: 0.55
-    });
-
-    const positions = [
-      [-6.5, 3.2, -2, 1.4],
-      [6.8, 2.8, -3, 1.6],
-      [-5.8, -2.8, 1, 1.3],
-      [6.2, -2.5, 0, 1.5],
-      [-8.5, 0.4, -5, 1.8],
-      [8.5, 0.2, -4, 1.7],
-      [-3.8, 4.5, -6, 1.1],
-      [4.2, -4.0, -4, 1.2],
-      [0, 5.2, -8, 2.0]
-    ];
-
-    positions.forEach(([x, y, z, scale]) => {
-      const group = new THREE.Group();
-      const mesh = new THREE.Mesh(boxGeo, glassMat);
-      const wire = new THREE.LineSegments(edgesGeo, lineMat);
-      group.add(mesh);
-      group.add(wire);
-
-      group.position.set(x, y, z);
-      group.scale.set(scale, scale, scale);
-      group.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
-
-      scene.add(group);
-      cubes.push({
-        group,
-        baseY: y,
-        speedRotX: (Math.random() - 0.5) * 0.008,
-        speedRotY: (Math.random() - 0.5) * 0.01,
-        floatOffset: Math.random() * Math.PI * 2
-      });
-    });
-
-    // 5. 科技電路連線與光點粒子
-    const circuitGroup = new THREE.Group();
-    const circuitMat = new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.45 });
-    const nodeGeo = new THREE.SphereGeometry(0.08, 12, 12);
-    const nodeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-
-    const circuitPaths = [
-      [[-9, -1, -3], [-5, -1, -3], [-3.5, 0.5, -3], [-2, 0.5, -3]],
-      [[9, 1.2, -3], [5.2, 1.2, -3], [3.8, -0.3, -3], [2, -0.3, -3]],
-      [[-8, 2.5, -4], [-4.5, 2.5, -4], [-3, 1.5, -4]],
-      [[8.5, -2.2, -4], [4.8, -2.2, -4], [3.2, -1.2, -4]]
-    ];
-
-    circuitPaths.forEach(pts => {
-      const vectors = pts.map(p => new THREE.Vector3(...p));
-      const geo = new THREE.BufferGeometry().setFromPoints(vectors);
-      circuitGroup.add(new THREE.Line(geo, circuitMat));
-
-      const endNode = new THREE.Mesh(nodeGeo, nodeMat);
-      endNode.position.copy(vectors[vectors.length - 1]);
-      circuitGroup.add(endNode);
-    });
-    scene.add(circuitGroup);
-
-    // 6. 滑鼠視差互動與卡片 3D 微傾斜
-    let mouseX = 0;
-    let mouseY = 0;
-    const tiltCard = document.getElementById('tilt-card');
-
-    window.addEventListener('mousemove', (e) => {
-      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
-
-      // 卡片跟隨滑鼠微幅立體傾斜
-      const rotateY = mouseX * 4;
-      const rotateX = mouseY * 4;
-      tiltCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-    });
-
-    window.addEventListener('mouseleave', () => {
-      tiltCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
-    });
-
-    // 7. 動畫迴圈
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
-
-      // 方塊自轉與上下懸浮
-      cubes.forEach(item => {
-        item.group.rotation.x += item.speedRotX;
-        item.group.rotation.y += item.speedRotY;
-        item.group.position.y = item.baseY + Math.sin(elapsed * 1.2 + item.floatOffset) * 0.28;
-      });
-
-      // 相機平滑跟隨滑鼠視角
-      camera.position.x += (mouseX * 1.4 - camera.position.x) * 0.04;
-      camera.position.y += (1.5 + mouseY * 0.9 - camera.position.y) * 0.04;
-      camera.lookAt(0, 0, 0);
-
-      renderer.render(scene, camera);
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      animation: pulse 2.4s ease-in-out infinite;
     }
-    animate();
 
-    // 8. 視窗縮放自適應
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-  </script>
-</body>
-</html>
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.08); }
+    }
+
+    /* ========== 主液態毛玻璃視窗 ========== */
+    .glass-window {
+      --px: 50%;
+      --py: 0%;
+      position: relative;
+      width: 100%;
+      padding: 28px 30px 28px;
+      border-radius: 34px;
+      background: var(--glass-window);
+      backdrop-filter: blur(42px) saturate(190%);
+      -webkit-backdrop-filter: blur(42px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-window);
+      overflow: hidden;
+      animation: floatIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+    }
+
+    .glass-window::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        680px circle at var(--px) var(--py),
+        rgba(255, 255, 255, 0.62),
+        rgba(255, 255, 255, 0.14) 36%,
+        transparent 68%
+      );
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .glass-window::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 1), transparent);
+      pointer-events: none;
+    }
+
+    .window-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 標題區 */
+    .hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #4f46e5;
+      background: rgba(99, 102, 241, 0.09);
+      border: 1px solid rgba(99, 102, 241, 0.16);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.12;
+      background: linear-gradient(135deg, #0f172a 0%, #334155 58%, #4f46e5 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      font-size: 0.94rem;
+      color: var(--ink-secondary);
+      font-weight: 500;
+      max-width: 480px;
+      line-height: 1.55;
+    }
+
+    /* ========== 可擴充工具列：分類膠囊 + 搜尋欄 ========== */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .category-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+
+    .category-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      displa
